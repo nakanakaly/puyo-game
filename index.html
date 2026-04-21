@@ -1,474 +1,1209 @@
-<!DOCTYPE html><html lang="ja">
+<!DOCTYPE html>
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ぷよぷよ</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700&display=swap');	•	{ box-sizing: border-box; margin: 0; padding: 0; }
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:    #ff4444;
+  --green:  #44dd44;
+  --blue:   #4488ff;
+  --yellow: #ffdd00;
+  --purple: #cc44ff;
+  --red-d:    #cc1111;
+  --green-d:  #22aa22;
+  --blue-d:   #2255cc;
+  --yellow-d: #ccaa00;
+  --purple-d: #8811cc;
+  --bg: #0a0a1a;
+  --panel: #12122a;
+  --border: #2a2a5a;
+  --text: #e8e8ff;
+  --accent: #ffdd00;
+  --skull: #d0d0d0;
+  --skull-d: #888;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 body {
-background: #0a0a1a;
-display: flex;
-justify-content: center;
-align-items: center;
-width: 100vw;
-height: 100vh;
-height: 100dvh;
-font-family: ‘M PLUS Rounded 1c’, sans-serif;
-overflow: hidden;
-touch-action: none;
-user-select: none;
+  background: radial-gradient(ellipse at 30% 20%, #1a1050 0%, #0a0a1a 60%);
 }
-body::before {
-content: ‘’;
-position: fixed;
-inset: 0;
-background: radial-gradient(ellipse at 20% 50%, #1a0533 0%, transparent 60%),
-radial-gradient(ellipse at 80% 20%, #001a33 0%, transparent 60%),
-radial-gradient(ellipse at 60% 80%, #1a1a00 0%, transparent 50%);
-pointer-events: none;
-}
+
+/* ===== LAYOUT ===== */
 #app {
-display: flex;
-gap: 10px;
-align-items: flex-start;
-position: relative;
-z-index: 1;
-padding: 0 16px;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
-.game-wrap {
-background: rgba(255,255,255,0.04);
-border: 1px solid rgba(255,255,255,0.1);
-border-radius: 16px;
-padding: 10px;
-backdrop-filter: blur(10px);
-position: relative;
+
+/* PC layout */
+#game-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  width: 100%;
 }
-h1 {
-font-family: ‘Dela Gothic One’, cursive;
-color: #fff;
-font-size: 18px;
-text-align: center;
-margin-bottom: 8px;
-letter-spacing: 2px;
-text-shadow: 0 0 30px rgba(255,100,200,0.8);
+
+#left-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 100px;
 }
+
+#right-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 100px;
+}
+
+#canvas-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
 #gameCanvas {
-display: block;
-border: 2px solid rgba(255,255,255,0.15);
-border-radius: 8px;
-box-shadow: 0 0 40px rgba(150,50,255,0.3);
+  display: block;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  box-shadow: 0 0 30px rgba(80,80,255,0.3), 0 0 60px rgba(80,80,255,0.1);
 }
-.side-panel {
-display: flex;
-flex-direction: column;
-gap: 8px;
-align-self: stretch;
-}
-.panel {
-background: rgba(255,255,255,0.04);
-border: 1px solid rgba(255,255,255,0.1);
-border-radius: 12px;
-padding: 8px 10px;
-backdrop-filter: blur(10px);
-text-align: center;
+
+/* ===== INFO PANELS ===== */
+.info-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+  width: 90px;
 }
 .info-label {
-color: rgba(255,255,255,0.4);
-font-size: 8px;
-text-transform: uppercase;
-letter-spacing: 2px;
-margin-bottom: 2px;
+  font-size: 10px;
+  color: #8888bb;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 .info-value {
-color: #fff;
-font-size: 18px;
-font-weight: 700;
-font-family: ‘Dela Gothic One’, cursive;
-text-shadow: 0 0 16px rgba(255,200,100,0.6);
+  font-family: 'Fredoka One', cursive;
+  font-size: 22px;
+  color: var(--accent);
+  line-height: 1.1;
 }
-.next-label {
-color: rgba(255,255,255,0.4);
-font-size: 8px;
-text-transform: uppercase;
-letter-spacing: 2px;
-margin-bottom: 4px;
+
+#next-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+  width: 90px;
 }
-#nextCanvas {
-display: block;
-margin: 0 auto;
-border-radius: 6px;
-border: 1px solid rgba(255,255,255,0.1);
+#next-box .info-label { margin-bottom: 4px; }
+#nextCanvas { display: block; margin: 0 auto; }
+
+#skull-meter-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  width: 90px;
 }
-#touchControls {
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 5px;
-margin-top: auto;
+#skull-meter-wrap {
+  width: 100%;
+  height: 10px;
+  background: #1a1a3a;
+  border-radius: 5px;
+  margin-top: 4px;
+  overflow: hidden;
 }
-.btn-row {
-display: flex;
-gap: 5px;
-align-items: center;
-justify-content: center;
+#skull-meter-bar {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ff6666, #ff2222);
+  transition: width 0.2s;
+  width: 0%;
 }
-.ctrl-btn {
-width: 40px;
-height: 40px;
-border-radius: 10px;
-border: 1px solid rgba(255,255,255,0.25);
-background: rgba(10,10,26,0.75);
-backdrop-filter: blur(8px);
-color: #fff;
-font-size: 16px;
-display: flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-transition: background 0.08s, transform 0.08s;
--webkit-tap-highlight-color: transparent;
-touch-action: manipulation;
-box-shadow: 0 2px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+
+/* ===== BUTTONS ===== */
+.btn {
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s, filter 0.08s;
+  touch-action: manipulation;
 }
-.ctrl-btn:active, .ctrl-btn.pressed {
-background: rgba(255,77,210,0.4);
-transform: scale(0.88);
-border-color: rgba(255,77,210,0.7);
-}
+.btn:active { transform: scale(0.93); filter: brightness(0.85); }
+
 .btn-rotate {
-background: rgba(124,58,237,0.3);
-border-color: rgba(124,58,237,0.5);
-font-size: 14px;
+  width: 70px; height: 50px;
+  background: linear-gradient(145deg, #9933ff, #6600cc);
+  color: #fff;
+  box-shadow: 0 4px 0 #440099, 0 6px 10px rgba(0,0,0,0.4);
+}
+.btn-left {
+  width: 50px; height: 50px;
+  background: linear-gradient(145deg, #3388ff, #1155cc);
+  color: #fff;
+  box-shadow: 0 4px 0 #0033aa, 0 6px 10px rgba(0,0,0,0.4);
+}
+.btn-right {
+  width: 50px; height: 50px;
+  background: linear-gradient(145deg, #3388ff, #1155cc);
+  color: #fff;
+  box-shadow: 0 4px 0 #0033aa, 0 6px 10px rgba(0,0,0,0.4);
 }
 .btn-drop {
-width: 88px;
-height: 34px;
-font-size: 12px;
-font-family: ‘Dela Gothic One’, cursive;
-letter-spacing: 0.5px;
-background: rgba(255,77,210,0.2);
-border-color: rgba(255,77,210,0.4);
-border-radius: 8px;
+  width: 70px; height: 50px;
+  background: linear-gradient(145deg, #ff8833, #cc5500);
+  color: #fff;
+  box-shadow: 0 4px 0 #aa3300, 0 6px 10px rgba(0,0,0,0.4);
 }
+
+#lr-wrap {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* ===== OVERLAY ===== */
 #overlay {
-position: absolute;
-top: 0; left: 0; right: 0; bottom: 0;
-background: rgba(0,0,0,0.85);
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-border-radius: 8px;
-z-index: 10;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 100;
 }
-#overlay h2 {
-font-family: ‘Dela Gothic One’, cursive;
-color: #fff;
-font-size: 20px;
-margin-bottom: 6px;
-text-shadow: 0 0 20px rgba(255,100,200,0.8);
+#overlay.hidden { display: none; }
+
+.overlay-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 48px;
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(255,220,0,0.6);
+  letter-spacing: 2px;
 }
-#overlay p {
-color: rgba(255,255,255,0.55);
-font-size: 10px;
-margin-bottom: 16px;
-text-align: center;
-line-height: 1.9;
+.overlay-sub {
+  font-size: 16px;
+  color: #aaa;
+  margin-top: -8px;
 }
-#startBtn {
-background: linear-gradient(135deg, #ff4dd2, #7c3aed);
-border: none;
-border-radius: 50px;
-color: #fff;
-font-family: ‘Dela Gothic One’, cursive;
-font-size: 15px;
-padding: 10px 28px;
-cursor: pointer;
-box-shadow: 0 4px 20px rgba(255,77,210,0.4);
-touch-action: manipulation;
+.overlay-score {
+  font-family: 'Fredoka One', cursive;
+  font-size: 28px;
+  color: #fff;
 }
-.score-display {
-color: rgba(255,255,255,0.7);
-font-size: 12px;
-margin-top: 6px;
+.btn-start {
+  margin-top: 8px;
+  padding: 14px 40px;
+  background: linear-gradient(145deg, #ffdd00, #ff8800);
+  border: none;
+  border-radius: 50px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 22px;
+  color: #111;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #aa5500, 0 10px 20px rgba(0,0,0,0.5);
+  transition: transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-start:active { transform: scale(0.95); }
+
+/* ===== MOBILE LAYOUT ===== */
+#mobile-top {
+  display: none;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#mobile-info-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.mini-info {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px 8px;
+  text-align: center;
+}
+.mini-label { font-size: 9px; color: #8888bb; }
+.mini-value { font-family: 'Fredoka One', cursive; font-size: 16px; color: var(--accent); line-height: 1; }
+
+#mobile-next-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#mobile-skull-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+#mobile-skull-bar-wrap {
+  width: 40px; height: 8px;
+  background: #1a1a3a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#mobile-skull-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6666, #ff2222);
+  width: 0%;
+  border-radius: 4px;
+  transition: width 0.2s;
+}
+
+#mobile-btn-row {
+  display: none;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px 12px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mbtn {
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.08s;
+  height: 44px;
+  color: #fff;
+}
+.mbtn:active { transform: scale(0.92); filter: brightness(0.85); }
+
+.mbtn-drop {
+  flex: 1.2;
+  background: linear-gradient(145deg, #ff8833, #cc5500);
+  box-shadow: 0 3px 0 #aa3300;
+}
+.mbtn-rotate {
+  flex: 1;
+  background: linear-gradient(145deg, #9933ff, #6600cc);
+  box-shadow: 0 3px 0 #440099;
+}
+.mbtn-left {
+  flex: 1;
+  background: linear-gradient(145deg, #3388ff, #1155cc);
+  box-shadow: 0 3px 0 #0033aa;
+}
+.mbtn-right {
+  flex: 1;
+  background: linear-gradient(145deg, #3388ff, #1155cc);
+  box-shadow: 0 3px 0 #0033aa;
+}
+
+/* chain popup */
+#chain-popup {
+  position: fixed;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Fredoka One', cursive;
+  font-size: 52px;
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(255,220,0,0.8), 2px 2px 0 #aa5500;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px), (orientation: portrait) and (max-width: 768px) {
+  #app { justify-content: flex-start; }
+  #game-wrap { flex-direction: column; gap: 0; justify-content: flex-start; align-items: center; height: auto; flex: 1; }
+  #left-panel, #right-panel { display: none !important; }
+  #mobile-top { display: flex; }
+  #mobile-btn-row { display: flex; }
+  #canvas-wrap { flex-shrink: 0; }
 }
 </style>
 </head>
-<body><div id="app">
-  <div class="game-wrap">
-    <h1>ぷよぷよ</h1>
-    <canvas id="gameCanvas"></canvas>
-    <div id="overlay">
-      <h2>ぷよぷよ</h2>
-      <p>4つ以上つなげて消そう！<br>
-        右のボタンで操作<br>
-        画面タップ→回転 / スワイプ→移動</p>
-      <button id="startBtn">スタート</button>
-    </div>
-  </div><div class="side-panel">
-    <div class="panel">
-      <div class="info-label">スコア</div>
-      <div class="info-value" id="scoreVal">0</div>
-    </div>
-    <div class="panel">
-      <div class="info-label">LV</div>
-      <div class="info-value" id="levelVal">1</div>
-    </div>
-    <div class="panel">
-      <div class="next-label">NEXT</div>
-      <canvas id="nextCanvas" width="48" height="96"></canvas>
-    </div>
-    <div id="touchControls">
-      <div class="btn-row">
-        <button class="ctrl-btn btn-rotate" id="btnRotate">🔄</button>
+<body>
+
+<div id="overlay">
+  <div class="overlay-title" id="overlay-title">ぷよぷよ</div>
+  <div class="overlay-sub" id="overlay-sub">落ちものパズルゲーム</div>
+  <div class="overlay-score" id="overlay-score"></div>
+  <button class="btn-start" id="btn-start">はじめる ▶</button>
+</div>
+
+<div id="chain-popup"></div>
+
+<div id="app">
+  <!-- Mobile top bar -->
+  <div id="mobile-top">
+    <div id="mobile-info-row">
+      <div class="mini-info">
+        <div class="mini-label">スコア</div>
+        <div class="mini-value" id="m-score">0</div>
       </div>
-      <div class="btn-row">
-        <button class="ctrl-btn" id="btnLeft">◀</button>
-        <button class="ctrl-btn" id="btnRight">▶</button>
+      <div class="mini-info">
+        <div class="mini-label">LV</div>
+        <div class="mini-value" id="m-level">1</div>
       </div>
-      <div class="btn-row">
-        <button class="ctrl-btn btn-drop" id="btnDrop">即落下</button>
+      <div id="mobile-skull-wrap">
+        <div class="mini-label" style="font-size:9px;color:#8888bb;">💀</div>
+        <div id="mobile-skull-bar-wrap"><div id="mobile-skull-bar"></div></div>
       </div>
+    </div>
+    <div id="mobile-next-box">
+      <span style="font-size:9px;color:#8888bb;">NEXT</span>
+      <canvas id="nextCanvasMobile" width="40" height="80"></canvas>
     </div>
   </div>
-</div><script>
-const COLS=6, ROWS=12;
-let CELL=32;
 
-const canvas = document.getElementById('gameCanvas');
-const ctx    = canvas.getContext('2d');
-const nctx   = document.getElementById('nextCanvas').getContext('2d');
+  <!-- Main game wrap -->
+  <div id="game-wrap">
+    <!-- Left panel (PC) -->
+    <div id="left-panel">
+      <div class="info-box">
+        <div class="info-label">スコア</div>
+        <div class="info-value" id="score-val">0</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label">LV</div>
+        <div class="info-value" id="level-val">1</div>
+      </div>
+      <div id="next-box">
+        <div class="info-label">NEXT</div>
+        <canvas id="nextCanvas" width="60" height="120"></canvas>
+      </div>
+      <div id="skull-meter-box">
+        <div class="info-label">💀 出現</div>
+        <div id="skull-meter-wrap"><div id="skull-meter-bar"></div></div>
+      </div>
+    </div>
 
-function calcCellSize(){
-  const maxH = window.innerHeight - 80;
-  const maxW = (window.innerWidth - 32) * 0.56;
-  const byH  = Math.floor(maxH / ROWS);
-  const byW  = Math.floor(maxW / COLS);
-  CELL = Math.max(28, Math.min(byH, byW, 52));
-  canvas.width  = CELL * COLS;
-  canvas.height = CELL * ROWS;
+    <!-- Canvas -->
+    <div id="canvas-wrap">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- Right panel (PC) -->
+    <div id="right-panel">
+      <button class="btn btn-rotate" id="btn-rotate">↻ 回転</button>
+      <div id="lr-wrap">
+        <button class="btn btn-left" id="btn-left">◀</button>
+        <button class="btn btn-right" id="btn-right">▶</button>
+      </div>
+      <button class="btn btn-drop" id="btn-drop">⬇ 即落下</button>
+    </div>
+  </div>
+
+  <!-- Mobile button row (below canvas, mobile only) -->
+  <div id="mobile-btn-row">
+    <button class="mbtn mbtn-drop" id="mbtn-drop">⬇ 即落下</button>
+    <button class="mbtn mbtn-rotate" id="mbtn-rotate">↻ 回転</button>
+    <button class="mbtn mbtn-left" id="mbtn-left">◀</button>
+    <button class="mbtn mbtn-right" id="mbtn-right">▶</button>
+  </div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+// ===== CONSTANTS =====
+var COLS = 6, ROWS = 12;
+var COLORS = ['red','green','blue','yellow','purple'];
+var COLOR_MAP = {
+  red:    { main: '#ff4444', dark: '#cc1111', light: '#ff8888', shine: '#ffaaaa' },
+  green:  { main: '#44dd44', dark: '#22aa22', light: '#88ee88', shine: '#aaffaa' },
+  blue:   { main: '#4488ff', dark: '#2255cc', light: '#88bbff', shine: '#aaccff' },
+  yellow: { main: '#ffdd00', dark: '#ccaa00', light: '#ffee66', shine: '#ffffaa' },
+  purple: { main: '#cc44ff', dark: '#8811cc', light: '#dd88ff', shine: '#eeccff' },
+  skull:  { main: '#c8c8c8', dark: '#888888', light: '#e8e8e8', shine: '#ffffff' }
+};
+var SKULL_FALL_SPEED = 600; // ms per cell
+
+// ===== STATE =====
+var canvas = document.getElementById('gameCanvas');
+var ctx = canvas.getContext('2d');
+var nextCanvas = document.getElementById('nextCanvas');
+var nCtx = nextCanvas.getContext('2d');
+var nextCanvasMobile = document.getElementById('nextCanvasMobile');
+var nCtxM = nextCanvasMobile.getContext('2d');
+
+var CELL = 40; // will be updated
+var field = [];
+var currentPuyo = null;
+var nextPuyo = null;
+var score = 0;
+var level = 1;
+var gameRunning = false;
+var gameOver = false;
+var dropping = false;
+var chainCount = 0;
+
+var skullTimer = 0;
+var skullInterval = 12000;
+var skulls = []; // active falling skulls [{col, row (float), settled}]
+
+var dropTimer = null;
+var dropSpeed = 600;
+var lastDropTime = 0;
+
+var touchStartX = 0;
+var touchStartY = 0;
+var touchMoved = false;
+
+// ===== SIZING =====
+function resize() {
+  var isMobile = window.innerWidth <= 600 || (window.innerWidth <= 768 && window.innerHeight > window.innerWidth);
+  var availW, availH;
+  if (isMobile) {
+    availW = window.innerWidth - 16;
+    availH = window.innerHeight - 100 - 60; // top info bar (~50px) + btn row (~60px)
+  } else {
+    availW = window.innerWidth - 240;
+    availH = window.innerHeight - 20;
+  }
+  var cellW = Math.floor(availW / COLS);
+  var cellH = Math.floor(availH / ROWS);
+  CELL = Math.max(24, Math.min(cellW, cellH, 56));
+  canvas.width = COLS * CELL;
+  canvas.height = ROWS * CELL;
 }
-calcCellSize();
 
-const COLORS=['#ef4444','#22c55e','#3b82f6','#facc15','#a855f7'];
-const GLOW  =['#fca5a5','#86efac','#93c5fd','#fde68a','#d8b4fe'];
-
-let board,currentPuyo,nextPuyo,score,level,gameRunning,dropTimer,dropping;
-
-function initGame(){
-  board=Array.from({length:ROWS},()=>Array(COLS).fill(0));
-  score=0; level=1; dropTimer=0; dropping=false; gameRunning=true;
-  document.getElementById('scoreVal').textContent='0';
-  document.getElementById('levelVal').textContent='1';
-  nextPuyo=newPuyo(); spawnPuyo();
-}
-
-function randColor(){return Math.floor(Math.random()*COLORS.length)+1;}
-function newPuyo(){return{c1:randColor(),c2:randColor(),rot:0};}
-function getOffset(rot){return[[0,-1],[1,0],[0,1],[-1,0]][rot];}
-
-function spawnPuyo(){
-  currentPuyo={...nextPuyo,x:Math.floor(COLS/2)-1,y:1};
-  nextPuyo=newPuyo(); drawNext();
-  if(!canPlace(currentPuyo,0,0)) gameOver();
-}
-
-function canPlace(p,dx,dy,rot=p.rot){
-  const x=p.x+dx,y=p.y+dy,[ox,oy]=getOffset(rot),x2=x+ox,y2=y+oy;
-  return inB(x,y)&&inB(x2,y2)&&!board[y][x]&&!board[y2][x2];
-}
-function inB(x,y){return x>=0&&x<COLS&&y>=0&&y<ROWS;}
-
-function placePuyo(){
-  const[ox,oy]=getOffset(currentPuyo.rot);
-  board[currentPuyo.y][currentPuyo.x]=currentPuyo.c1;
-  board[currentPuyo.y+oy][currentPuyo.x+ox]=currentPuyo.c2;
-}
-
-function applyGravity(){
-  let moved=true;
-  while(moved){moved=false;
-    for(let r=ROWS-2;r>=0;r--)for(let c=0;c<COLS;c++)
-      if(board[r][c]&&!board[r+1][c]){board[r+1][c]=board[r][c];board[r][c]=0;moved=true;}
+// ===== FIELD =====
+function initField() {
+  field = [];
+  var r, c;
+  for (r = 0; r < ROWS; r++) {
+    field[r] = [];
+    for (c = 0; c < COLS; c++) {
+      field[r][c] = null;
+    }
   }
 }
 
-function findGroups(){
-  const vis=Array.from({length:ROWS},()=>Array(COLS).fill(false)),groups=[];
-  const D=[[0,1],[0,-1],[1,0],[-1,0]];
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    if(board[r][c]&&!vis[r][c]){
-      const col=board[r][c],group=[],stack=[[r,c]];
-      while(stack.length){const[cr,cc]=stack.pop();
-        if(cr<0||cr>=ROWS||cc<0||cc>=COLS||vis[cr][cc]||board[cr][cc]!==col)continue;
-        vis[cr][cc]=true;group.push([cr,cc]);
-        D.forEach(([dr,dc])=>stack.push([cr+dr,cc+dc]));
+// ===== PUYO PAIR =====
+function randomColor() {
+  return COLORS[Math.floor(Math.random() * COLORS.length)];
+}
+
+function makePuyo() {
+  return {
+    col: 2,
+    row: 0,
+    rot: 0, // 0=up, 1=right, 2=down, 3=left (sub relative to main)
+    colorMain: randomColor(),
+    colorSub: randomColor(),
+    falling: true,
+    fallProgress: 0
+  };
+}
+
+// sub position relative to main based on rotation
+function getSubOffset(rot) {
+  if (rot === 0) return {dc: 0, dr: -1};
+  if (rot === 1) return {dc: 1, dr: 0};
+  if (rot === 2) return {dc: 0, dr: 1};
+  return {dc: -1, dr: 0};
+}
+
+// ===== COLLISION =====
+function canPlace(col, row, rot) {
+  var off = getSubOffset(rot);
+  var sc = col + off.dc;
+  var sr = row + off.dr;
+  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
+  if (sc < 0 || sc >= COLS || sr < 0 || sr >= ROWS) return false;
+  if (field[row][col] !== null) return false;
+  if (field[sr][sc] !== null) return false;
+  return true;
+}
+
+function canMoveDown(col, row, rot) {
+  return canPlace(col, row + 1, rot);
+}
+
+// ===== PLACE PUYO =====
+function placePuyo() {
+  var p = currentPuyo;
+  var off = getSubOffset(p.rot);
+  var sr = p.row + off.dr;
+  var sc = p.col + off.dc;
+  // clamp
+  var mr = Math.min(Math.max(Math.round(p.row), 0), ROWS - 1);
+  sr = Math.min(Math.max(Math.round(sr), 0), ROWS - 1);
+
+  field[mr][p.col] = { color: p.colorMain, type: 'puyo' };
+  field[sr][sc] = { color: p.colorSub, type: 'puyo' };
+
+  currentPuyo = null;
+  dropping = false;
+  applyGravityAndChain(0);
+}
+
+// ===== GRAVITY =====
+function applyGravity() {
+  var moved = false;
+  var r, c;
+  for (c = 0; c < COLS; c++) {
+    for (r = ROWS - 2; r >= 0; r--) {
+      if (field[r][c] !== null && field[r + 1][c] === null) {
+        field[r + 1][c] = field[r][c];
+        field[r][c] = null;
+        moved = true;
       }
-      if(group.length>=4)groups.push(group);
     }
   }
-  return groups;
+  return moved;
 }
 
-let chainCount=0;
-async function resolveChains(){
-  chainCount=0;
-  while(true){
-    const g=findGroups();if(!g.length)break;
-    chainCount++;let cleared=0;
-    g.forEach(gr=>{cleared+=gr.length;gr.forEach(([r,c])=>board[r][c]=0);});
-    score+=cleared*10*chainCount*level;
-    document.getElementById('scoreVal').textContent=score;
-    if(score>=level*500){level++;document.getElementById('levelVal').textContent=level;}
-    drawBoard();await sleep(300);applyGravity();drawBoard();await sleep(200);
+// ===== CHAIN =====
+function applyGravityAndChain(chain) {
+  // gravity loop
+  var gravMoved = true;
+  while (gravMoved) {
+    gravMoved = applyGravity();
   }
-  chainCount=0;
-}
 
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
-function adj(hex,a){
-  const n=parseInt(hex.slice(1),16);
-  return `rgb(${Math.max(0,Math.min(255,(n>>16)+a))},${Math.max(0,Math.min(255,((n>>8)&0xff)+a))},${Math.max(0,Math.min(255,(n&0xff)+a))})`;
-}
-
-function drawPuyo(ctx2,x,y,ci,alpha=1,cell=CELL){
-  if(!ci)return;
-  const i=ci-1,px=x*cell,py=y*cell,R=cell/2-2;
-  ctx2.save();ctx2.globalAlpha=alpha;
-  ctx2.shadowColor=GLOW[i];ctx2.shadowBlur=10;
-  const g=ctx2.createRadialGradient(px+cell/2-3,py+cell/2-3,1,px+cell/2,py+cell/2,R);
-  g.addColorStop(0,'#fff');g.addColorStop(0.3,COLORS[i]);g.addColorStop(1,adj(COLORS[i],-60));
-  ctx2.fillStyle=g;ctx2.beginPath();ctx2.arc(px+cell/2,py+cell/2,R,0,Math.PI*2);ctx2.fill();
-  ctx2.shadowBlur=0;ctx2.fillStyle='rgba(255,255,255,0.45)';
-  ctx2.beginPath();ctx2.arc(px+cell/2-cell*0.15,py+cell/2-cell*0.15,R*0.28,0,Math.PI*2);ctx2.fill();
-  const ew=Math.max(2,cell*0.09);
-  ctx2.fillStyle='#1a1a2e';
-  ctx2.beginPath();ctx2.arc(px+cell/2-cell*0.16,py+cell/2+cell*0.06,ew,0,Math.PI*2);
-  ctx2.arc(px+cell/2+cell*0.16,py+cell/2+cell*0.06,ew,0,Math.PI*2);ctx2.fill();
-  ctx2.fillStyle='#fff';
-  ctx2.beginPath();ctx2.arc(px+cell/2-cell*0.12,py+cell/2+cell*0.03,ew*0.5,0,Math.PI*2);
-  ctx2.arc(px+cell/2+cell*0.19,py+cell/2+cell*0.03,ew*0.5,0,Math.PI*2);ctx2.fill();
-  ctx2.restore();
-}
-
-function drawBoard(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)ctx.strokeRect(c*CELL,r*CELL,CELL,CELL);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c])drawPuyo(ctx,c,r,board[r][c]);
-  if(currentPuyo&&gameRunning){
-    let gy=currentPuyo.y;
-    while(canPlace(currentPuyo,0,gy-currentPuyo.y+1))gy++;
-    if(gy!==currentPuyo.y){
-      drawPuyo(ctx,currentPuyo.x,gy,currentPuyo.c1,0.18);
-      const[ox,oy]=getOffset(currentPuyo.rot);
-      drawPuyo(ctx,currentPuyo.x+ox,gy+oy,currentPuyo.c2,0.18);
+  setTimeout(function() {
+    var cleared = clearGroups();
+    if (cleared.puyoCount > 0 || cleared.skullCount > 0) {
+      chainCount = chain + 1;
+      var pts = cleared.puyoCount * 10 * chainCount * level;
+      var skullPts = cleared.skullCount * 50 * level;
+      score += pts + skullPts;
+      showChainPopup(chainCount);
+      updateUI();
+      setTimeout(function() { applyGravityAndChain(chainCount); }, 400);
+    } else {
+      chainCount = 0;
+      spawnNext();
     }
-    drawPuyo(ctx,currentPuyo.x,currentPuyo.y,currentPuyo.c1);
-    const[ox,oy]=getOffset(currentPuyo.rot);
-    drawPuyo(ctx,currentPuyo.x+ox,currentPuyo.y+oy,currentPuyo.c2);
+  }, 200);
+}
+
+// ===== FIND GROUPS =====
+function findGroup(startR, startC, color, visited) {
+  var stack = [{r: startR, c: startC}];
+  var group = [];
+  var key;
+  while (stack.length > 0) {
+    var cur = stack.pop();
+    key = cur.r + ',' + cur.c;
+    if (visited[key]) continue;
+    if (cur.r < 0 || cur.r >= ROWS || cur.c < 0 || cur.c >= COLS) continue;
+    var cell = field[cur.r][cur.c];
+    if (!cell || cell.color !== color || cell.type !== 'puyo') continue;
+    visited[key] = true;
+    group.push(cur);
+    stack.push({r: cur.r - 1, c: cur.c});
+    stack.push({r: cur.r + 1, c: cur.c});
+    stack.push({r: cur.r, c: cur.c - 1});
+    stack.push({r: cur.r, c: cur.c + 1});
   }
+  return group;
 }
 
-function drawNext(){
-  const NC=24;
-  nctx.clearRect(0,0,48,96);
-  drawPuyo(nctx,1,0,nextPuyo.c2,1,NC);
-  drawPuyo(nctx,1,1,nextPuyo.c1,1,NC);
-}
+function clearGroups() {
+  var visited = {};
+  var toRemove = [];
+  var r, c, dr, dc, nr, nc;
+  var dirs = [{r:-1,c:0},{r:1,c:0},{r:0,c:-1},{r:0,c:1}];
 
-async function lockAndResolve(){
-  if(dropping)return;dropping=true;
-  placePuyo();applyGravity();drawBoard();
-  await resolveChains();
-  dropping=false;spawnPuyo();drawBoard();
-}
-
-function doLeft()  {if(!gameRunning||dropping)return;if(canPlace(currentPuyo,-1,0)){currentPuyo.x--;drawBoard();}}
-function doRight() {if(!gameRunning||dropping)return;if(canPlace(currentPuyo,1,0)){currentPuyo.x++;drawBoard();}}
-function doDown()  {if(!gameRunning||dropping)return;if(canPlace(currentPuyo,0,1)){currentPuyo.y++;dropTimer=0;drawBoard();}}
-function doRotate(){
-  if(!gameRunning||dropping)return;
-  const nr=(currentPuyo.rot+1)%4;
-  if(canPlace(currentPuyo,0,0,nr))currentPuyo.rot=nr;
-  else if(canPlace(currentPuyo,1,0,nr)){currentPuyo.rot=nr;currentPuyo.x++;}
-  else if(canPlace(currentPuyo,-1,0,nr)){currentPuyo.rot=nr;currentPuyo.x--;}
-  drawBoard();
-}
-function doDrop(){
-  if(!gameRunning||dropping)return;
-  while(canPlace(currentPuyo,0,1))currentPuyo.y++;
-  lockAndResolve();drawBoard();
-}
-
-let lastTime=0;
-function gameLoop(ts){
-  if(!gameRunning)return;
-  const dt=ts-lastTime;lastTime=ts;
-  if(!dropping){
-    const speed=Math.max(100,800-(level-1)*80);
-    dropTimer+=dt;
-    if(dropTimer>=speed){
-      dropTimer=0;
-      if(canPlace(currentPuyo,0,1))currentPuyo.y++;
-      else lockAndResolve();
-      drawBoard();
+  for (r = 0; r < ROWS; r++) {
+    for (c = 0; c < COLS; c++) {
+      var cell = field[r][c];
+      if (!cell || cell.type !== 'puyo') continue;
+      var key = r + ',' + c;
+      if (visited[key]) continue;
+      var group = findGroup(r, c, cell.color, visited);
+      if (group.length >= 4) {
+        var i;
+        for (i = 0; i < group.length; i++) {
+          toRemove.push(group[i]);
+        }
+      }
     }
   }
-  requestAnimationFrame(gameLoop);
+
+  // find adjacent skulls
+  var removedMap = {};
+  var i;
+  for (i = 0; i < toRemove.length; i++) {
+    removedMap[toRemove[i].r + ',' + toRemove[i].c] = true;
+  }
+
+  var skullsToRemove = [];
+  for (i = 0; i < toRemove.length; i++) {
+    var d;
+    for (d = 0; d < dirs.length; d++) {
+      nr = toRemove[i].r + dirs[d].r;
+      nc = toRemove[i].c + dirs[d].c;
+      if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+      var ncell = field[nr][nc];
+      if (ncell && ncell.type === 'skull') {
+        var sk = nr + ',' + nc;
+        if (!removedMap[sk]) {
+          removedMap[sk] = true;
+          skullsToRemove.push({r: nr, c: nc});
+        }
+      }
+    }
+  }
+
+  // remove
+  for (i = 0; i < toRemove.length; i++) {
+    field[toRemove[i].r][toRemove[i].c] = null;
+  }
+  for (i = 0; i < skullsToRemove.length; i++) {
+    field[skullsToRemove[i].r][skullsToRemove[i].c] = null;
+  }
+
+  return { puyoCount: toRemove.length, skullCount: skullsToRemove.length };
 }
 
-function gameOver(){
-  gameRunning=false;
-  const ov=document.getElementById('overlay');
-  ov.innerHTML=`<h2>ゲームオーバー</h2><p class="score-display">スコア: ${score}</p><button id="startBtn">もう一度</button>`;
-  ov.style.display='flex';
-  document.getElementById('startBtn').addEventListener('click',startGame);
+// ===== SPAWN =====
+function spawnNext() {
+  // check game over
+  if (field[0][2] !== null || field[0][3] !== null || field[1][2] !== null) {
+    endGame();
+    return;
+  }
+
+  currentPuyo = nextPuyo || makePuyo();
+  nextPuyo = makePuyo();
+  dropping = true;
+  lastDropTime = Date.now();
+  drawNext();
 }
 
-function startGame(){
-  document.getElementById('overlay').style.display='none';
-  initGame();lastTime=0;
-  requestAnimationFrame(ts=>{lastTime=ts;gameLoop(ts);});
+// ===== GAME LOOP =====
+var rafId = null;
+function gameLoop() {
+  if (!gameRunning) return;
+  var now = Date.now();
+
+  // skull timer
+  if (!dropping) {
+    // waiting for chain resolution
+  } else {
+    // drop current puyo
+    if (currentPuyo && currentPuyo.falling) {
+      var elapsed = now - lastDropTime;
+      if (elapsed >= dropSpeed) {
+        lastDropTime = now;
+        if (canMoveDown(currentPuyo.col, currentPuyo.row, currentPuyo.rot)) {
+          currentPuyo.row++;
+        } else {
+          placePuyo();
+        }
+      }
+    }
+  }
+
+  // update skull timer
+  skullTimer += 16;
+  var pct = Math.min(skullTimer / skullInterval * 100, 100);
+  document.getElementById('skull-meter-bar').style.width = pct + '%';
+  document.getElementById('mobile-skull-bar').style.width = pct + '%';
+  if (skullTimer >= skullInterval) {
+    skullTimer = 0;
+    spawnSkull();
+  }
+
+  // move falling skulls
+  updateFallingSkulls();
+
+  draw();
+  rafId = requestAnimationFrame(gameLoop);
 }
 
-document.addEventListener('keydown',e=>{
-  if(!gameRunning||dropping)return;
-  if(e.key==='ArrowLeft')doLeft();
-  else if(e.key==='ArrowRight')doRight();
-  else if(e.key==='ArrowDown')doDown();
-  else if(e.key==='ArrowUp'||e.key==='z'||e.key==='Z')doRotate();
-  else if(e.key===' ')doDrop();
-  e.preventDefault();
+// ===== SKULLS =====
+function spawnSkull() {
+  var count = level >= 2 ? 2 : 1;
+  var cols = [];
+  var i, c;
+  var available = [];
+  for (c = 0; c < COLS; c++) available.push(c);
+  // shuffle
+  for (i = available.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = available[i]; available[i] = available[j]; available[j] = tmp;
+  }
+  for (i = 0; i < Math.min(count, available.length); i++) {
+    skulls.push({ col: available[i], row: -1, rowF: -1.0, speed: SKULL_FALL_SPEED });
+  }
+}
+
+function updateFallingSkulls() {
+  var toRemove = [];
+  var i, s;
+  for (i = 0; i < skulls.length; i++) {
+    s = skulls[i];
+    s.rowF += 16 / s.speed;
+    s.row = Math.floor(s.rowF);
+
+    // check if landed
+    var nextRow = s.row + 1;
+    var blocked = nextRow >= ROWS || field[nextRow][s.col] !== null;
+    if (blocked) {
+      var landRow = s.row;
+      if (landRow < 0) landRow = 0;
+      if (landRow >= ROWS) landRow = ROWS - 1;
+      // find empty spot
+      while (landRow > 0 && field[landRow][s.col] !== null) landRow--;
+      if (field[landRow][s.col] !== null) {
+        // game over
+        endGame();
+        return;
+      }
+      field[landRow][s.col] = { color: 'skull', type: 'skull' };
+      toRemove.push(i);
+      // check top
+      if (landRow === 0) { endGame(); return; }
+    }
+  }
+  for (i = toRemove.length - 1; i >= 0; i--) {
+    skulls.splice(toRemove[i], 1);
+  }
+}
+
+// ===== DRAW =====
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // background grid
+  var r, c;
+  ctx.fillStyle = '#0d0d22';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (r = 0; r < ROWS; r++) {
+    for (c = 0; c < COLS; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)';
+      ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+    }
+  }
+
+  // ghost
+  drawGhost();
+
+  // field
+  for (r = 0; r < ROWS; r++) {
+    for (c = 0; c < COLS; c++) {
+      if (field[r][c]) {
+        drawCell(ctx, c, r, field[r][c].color, 1.0);
+      }
+    }
+  }
+
+  // falling skulls
+  var i;
+  for (i = 0; i < skulls.length; i++) {
+    var s = skulls[i];
+    var drawRow = s.rowF;
+    if (drawRow >= -1) {
+      drawCellF(ctx, s.col, drawRow, 'skull', 1.0);
+    }
+  }
+
+  // current puyo
+  if (currentPuyo) {
+    var p = currentPuyo;
+    var off = getSubOffset(p.rot);
+    drawCell(ctx, p.col, p.row, p.colorMain, 1.0);
+    drawCell(ctx, p.col + off.dc, p.row + off.dr, p.colorSub, 1.0);
+  }
+}
+
+function drawGhost() {
+  if (!currentPuyo) return;
+  var p = currentPuyo;
+  var ghostRow = p.row;
+  while (canMoveDown(p.col, ghostRow, p.rot)) ghostRow++;
+  if (ghostRow === p.row) return;
+  var off = getSubOffset(p.rot);
+  drawCell(ctx, p.col, ghostRow, p.colorMain, 0.25);
+  drawCell(ctx, p.col + off.dc, ghostRow + off.dr, p.colorSub, 0.25);
+}
+
+function drawCell(actx, c, r, color, alpha) {
+  drawCellF(actx, c, r, color, alpha);
+}
+
+function drawCellF(actx, c, rF, color, alpha) {
+  var x = c * CELL + 2;
+  var y = rF * CELL + 2;
+  var size = CELL - 4;
+  var cm = COLOR_MAP[color];
+  var radius = size / 2;
+  var cx = x + radius;
+  var cy = y + radius;
+
+  actx.save();
+  actx.globalAlpha = alpha;
+
+  // circle using arc
+  actx.beginPath();
+  actx.arc(cx, cy, radius, 0, Math.PI * 2);
+  actx.closePath();
+
+  var grad = actx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, radius * 0.1, cx, cy, radius);
+  grad.addColorStop(0, cm.shine);
+  grad.addColorStop(0.4, cm.light);
+  grad.addColorStop(1, cm.dark);
+  actx.fillStyle = grad;
+  actx.fill();
+
+  // border
+  actx.strokeStyle = cm.dark;
+  actx.lineWidth = 1.5;
+  actx.stroke();
+
+  // eyes
+  if (color !== 'skull') {
+    drawPuyoEyes(actx, cx, cy, size);
+  } else {
+    drawSkullFace(actx, cx, cy, size);
+  }
+
+  actx.restore();
+}
+
+function drawPuyoEyes(actx, cx, cy, size) {
+  var eyeR = size * 0.1;
+  var ex = size * 0.18;
+  var ey = size * 0.1;
+  actx.fillStyle = '#111';
+  actx.beginPath();
+  actx.arc(cx - ex, cy - ey, eyeR, 0, Math.PI * 2);
+  actx.fill();
+  actx.beginPath();
+  actx.arc(cx + ex, cy - ey, eyeR, 0, Math.PI * 2);
+  actx.fill();
+  // shine
+  actx.fillStyle = '#fff';
+  actx.beginPath();
+  actx.arc(cx - ex + eyeR * 0.4, cy - ey - eyeR * 0.4, eyeR * 0.4, 0, Math.PI * 2);
+  actx.fill();
+  actx.beginPath();
+  actx.arc(cx + ex + eyeR * 0.4, cy - ey - eyeR * 0.4, eyeR * 0.4, 0, Math.PI * 2);
+  actx.fill();
+}
+
+function drawSkullFace(actx, cx, cy, size) {
+  var eyeR = size * 0.1;
+  var ex = size * 0.18;
+  var ey = size * 0.12;
+  actx.fillStyle = '#333';
+  actx.beginPath();
+  actx.arc(cx - ex, cy - ey, eyeR, 0, Math.PI * 2);
+  actx.fill();
+  actx.beginPath();
+  actx.arc(cx + ex, cy - ey, eyeR, 0, Math.PI * 2);
+  actx.fill();
+  // X eyes
+  actx.strokeStyle = '#333';
+  actx.lineWidth = 1.5;
+  actx.beginPath();
+  actx.moveTo(cx - ex - eyeR, cy - ey - eyeR);
+  actx.lineTo(cx - ex + eyeR, cy - ey + eyeR);
+  actx.moveTo(cx - ex + eyeR, cy - ey - eyeR);
+  actx.lineTo(cx - ex - eyeR, cy - ey + eyeR);
+  actx.moveTo(cx + ex - eyeR, cy - ey - eyeR);
+  actx.lineTo(cx + ex + eyeR, cy - ey + eyeR);
+  actx.moveTo(cx + ex + eyeR, cy - ey - eyeR);
+  actx.lineTo(cx + ex - eyeR, cy - ey + eyeR);
+  actx.stroke();
+  // teeth
+  var tw = size * 0.08;
+  var ty = cy + size * 0.1;
+  actx.fillStyle = '#333';
+  actx.fillRect(cx - tw * 1.5, ty, tw, tw * 0.8);
+  actx.fillRect(cx, ty, tw, tw * 0.8);
+}
+
+// ===== NEXT PREVIEW =====
+function drawNext() {
+  drawNextOn(nCtx, nextCanvas.width, nextCanvas.height);
+  drawNextOn(nCtxM, nextCanvasMobile.width, nextCanvasMobile.height);
+}
+
+function drawNextOn(actx, w, h) {
+  actx.clearRect(0, 0, w, h);
+  if (!nextPuyo) return;
+  var cellSize = Math.min(w / 2, h / 4) - 4;
+  var radius = cellSize / 2;
+  var mx = w / 2;
+
+  // main puyo at center
+  var mainY = h / 2 + cellSize / 2 + 2;
+  drawNextCell(actx, mx - radius, mainY - cellSize, cellSize, nextPuyo.colorMain);
+  // sub above
+  drawNextCell(actx, mx - radius, mainY - cellSize * 2 - 4, cellSize, nextPuyo.colorSub);
+}
+
+function drawNextCell(actx, x, y, size, color) {
+  var cm = COLOR_MAP[color];
+  var radius = size / 2;
+  var cx = x + radius;
+  var cy = y + radius;
+
+  actx.beginPath();
+  actx.arc(cx, cy, radius, 0, Math.PI * 2);
+  var grad = actx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, radius * 0.1, cx, cy, radius);
+  grad.addColorStop(0, cm.shine);
+  grad.addColorStop(0.4, cm.light);
+  grad.addColorStop(1, cm.dark);
+  actx.fillStyle = grad;
+  actx.fill();
+  actx.strokeStyle = cm.dark;
+  actx.lineWidth = 1;
+  actx.stroke();
+}
+
+// ===== UI UPDATE =====
+function updateUI() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('level-val').textContent = level;
+  document.getElementById('m-score').textContent = score;
+  document.getElementById('m-level').textContent = level;
+
+  // level up check
+  var threshold = level * 500;
+  if (score >= threshold) {
+    level++;
+    dropSpeed = Math.max(150, 600 - (level - 1) * 60);
+    skullInterval = Math.max(5000, 12000 - (level - 1) * 1000);
+    document.getElementById('level-val').textContent = level;
+    document.getElementById('m-level').textContent = level;
+    showChainPopup('LV UP!');
+  }
+}
+
+// ===== CHAIN POPUP =====
+var chainPopupTimer = null;
+function showChainPopup(text) {
+  var el = document.getElementById('chain-popup');
+  el.textContent = typeof text === 'number' ? text + '連鎖！' : text;
+  el.style.opacity = '1';
+  if (chainPopupTimer) clearTimeout(chainPopupTimer);
+  chainPopupTimer = setTimeout(function() {
+    el.style.opacity = '0';
+  }, 800);
+}
+
+// ===== CONTROLS =====
+function moveLeft() {
+  if (!currentPuyo || !dropping) return;
+  if (canPlace(currentPuyo.col - 1, currentPuyo.row, currentPuyo.rot)) {
+    currentPuyo.col--;
+  }
+}
+function moveRight() {
+  if (!currentPuyo || !dropping) return;
+  if (canPlace(currentPuyo.col + 1, currentPuyo.row, currentPuyo.rot)) {
+    currentPuyo.col++;
+  }
+}
+function rotate() {
+  if (!currentPuyo || !dropping) return;
+  var newRot = (currentPuyo.rot + 1) % 4;
+  // wall kick
+  if (canPlace(currentPuyo.col, currentPuyo.row, newRot)) {
+    currentPuyo.rot = newRot;
+  } else if (canPlace(currentPuyo.col - 1, currentPuyo.row, newRot)) {
+    currentPuyo.col--;
+    currentPuyo.rot = newRot;
+  } else if (canPlace(currentPuyo.col + 1, currentPuyo.row, newRot)) {
+    currentPuyo.col++;
+    currentPuyo.rot = newRot;
+  }
+}
+function hardDrop() {
+  if (!currentPuyo || !dropping) return;
+  while (canMoveDown(currentPuyo.col, currentPuyo.row, currentPuyo.rot)) {
+    currentPuyo.row++;
+  }
+  placePuyo();
+}
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown', function(e) {
+  if (!gameRunning) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); moveLeft(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); moveRight(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); hardDrop(); }
+  else if (e.key === 'ArrowUp' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); rotate(); }
+  else if (e.key === ' ') { e.preventDefault(); hardDrop(); }
 });
 
-function bindBtn(id,fn){
-  const el=document.getElementById(id);
-  el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();el.classList.add('pressed');fn();},{passive:false});
-  el.addEventListener('touchend',e=>{e.preventDefault();el.classList.remove('pressed');},{passive:false});
-  el.addEventListener('touchcancel',()=>el.classList.remove('pressed'));
-  el.addEventListener('mousedown',()=>fn());
+// ===== BUTTON EVENTS =====
+function setupBtn(id, fn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('touchstart', function(e) { e.preventDefault(); fn(); }, {passive: false});
+  el.addEventListener('mousedown', function(e) { e.preventDefault(); fn(); });
 }
-bindBtn('btnLeft',doLeft);
-bindBtn('btnRight',doRight);
-bindBtn('btnRotate',doRotate);
-bindBtn('btnDrop',doDrop);
+setupBtn('btn-left', moveLeft);
+setupBtn('btn-right', moveRight);
+setupBtn('btn-rotate', rotate);
+setupBtn('btn-drop', hardDrop);
+setupBtn('mbtn-left', moveLeft);
+setupBtn('mbtn-right', moveRight);
+setupBtn('mbtn-rotate', rotate);
+setupBtn('mbtn-drop', hardDrop);
 
-let swX=0,swY=0,swMoved=false;
-canvas.addEventListener('touchstart',e=>{
+// ===== TOUCH ON CANVAS =====
+canvas.addEventListener('touchstart', function(e) {
   e.preventDefault();
-  const t=e.touches[0];swX=t.clientX;swY=t.clientY;swMoved=false;
-},{passive:false});
-canvas.addEventListener('touchmove',e=>{e.preventDefault();swMoved=true;},{passive:false});
-canvas.addEventListener('touchend',e=>{
-  e.preventDefault();
-  if(!swMoved){doRotate();return;}
-  const t=e.changedTouches[0],dx=t.clientX-swX,dy=t.clientY-swY;
-  if(Math.abs(dx)>Math.abs(dy)){if(dx>18)doRight();else if(dx<-18)doLeft();}
-  else{if(dy>25)doDrop();}
-},{passive:false});
+  var t = e.touches[0];
+  touchStartX = t.clientX;
+  touchStartY = t.clientY;
+  touchMoved = false;
+}, {passive: false});
 
-document.getElementById('startBtn').addEventListener('click',startGame);
-</script></body>
+canvas.addEventListener('touchmove', function(e) {
+  e.preventDefault();
+  touchMoved = true;
+}, {passive: false});
+
+canvas.addEventListener('touchend', function(e) {
+  e.preventDefault();
+  if (!gameRunning) return;
+  var t = e.changedTouches[0];
+  var dx = t.clientX - touchStartX;
+  var dy = t.clientY - touchStartY;
+  var absDx = Math.abs(dx);
+  var absDy = Math.abs(dy);
+
+  if (absDx < 10 && absDy < 10) {
+    // tap = rotate
+    rotate();
+  } else if (absDy > absDx && dy > 30) {
+    // swipe down
+    hardDrop();
+  } else if (absDx > absDy) {
+    if (dx < -20) moveLeft();
+    else if (dx > 20) moveRight();
+  }
+}, {passive: false});
+
+// ===== START / END GAME =====
+function startGame() {
+  score = 0;
+  level = 1;
+  dropSpeed = 600;
+  skullInterval = 12000;
+  skullTimer = 0;
+  skulls = [];
+  chainCount = 0;
+  dropping = false;
+  initField();
+  nextPuyo = makePuyo();
+  document.getElementById('overlay').classList.add('hidden');
+  gameRunning = true;
+  gameOver = false;
+  updateUI();
+  spawnNext();
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function endGame() {
+  gameRunning = false;
+  gameOver = true;
+  dropping = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  draw();
+  var ol = document.getElementById('overlay');
+  document.getElementById('overlay-title').textContent = 'GAME OVER';
+  document.getElementById('overlay-sub').textContent = 'おつかれさまでした';
+  document.getElementById('overlay-score').textContent = 'スコア: ' + score;
+  document.getElementById('btn-start').textContent = 'もう一度 ▶';
+  ol.classList.remove('hidden');
+}
+
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-start').addEventListener('touchend', function(e) {
+  e.preventDefault();
+  startGame();
+});
+
+// ===== RESIZE =====
+window.addEventListener('resize', function() {
+  resize();
+  if (gameRunning) draw();
+});
+
+// ===== INIT =====
+resize();
+initField();
+draw();
+
+}());
+</script>
+</body>
 </html>
